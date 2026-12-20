@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Þarun — Большой словарь</title>
+<style>
+  :root{--bg:#0d1117;--panel:#161b22;--panel2:#1f2631;--line:#2a3340;
+    --text:#e6edf3;--muted:#7d8590;--accent:#58a6ff;--gold:#e3b341;--green:#3fb950;--red:#f85149;--purple:#bc8cff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.5}
+  header{padding:26px 24px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0f1620,#0d1117)}
+  header h1{margin:0 0 4px;font-size:30px;letter-spacing:.5px;
+    background:linear-gradient(90deg,var(--accent),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  header .stats{color:var(--muted);font-size:14px}
+  header .stats b{color:var(--gold)}
+  details.grammar{max-width:1100px;margin:12px 24px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+  details.grammar summary{cursor:pointer;padding:10px 16px;color:var(--gold);font-size:14px;outline:none}
+  details.grammar .gbody{padding:4px 18px 14px;font-size:14px;color:var(--text)}
+  details.grammar .gbody table{width:100%;border-collapse:collapse;font-size:14px}
+  details.grammar td{padding:5px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  details.grammar td.gw{font-family:'Courier New',monospace;color:var(--gold);font-weight:700;white-space:nowrap}
+  details.grammar td.ge{color:var(--muted);font-style:italic}
+  details.grammar .legend{margin-top:10px;color:var(--muted);font-size:13px}
+  .wrap{max-width:1150px;margin:0 auto;padding:20px 24px 60px}
+  .controls{position:sticky;top:0;z-index:10;background:var(--bg);padding:14px 0 8px;border-bottom:1px solid var(--line);margin-bottom:14px}
+  .tabs{display:flex;gap:8px;margin-bottom:12px}
+  .tabs button{padding:8px 22px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-size:14px;font-family:inherit}
+  .tabs button.on{background:var(--accent);color:#0d1117;border-color:var(--accent);font-weight:600}
+  #q{width:100%;padding:13px 16px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);outline:none}
+  #q:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(88,166,255,.15)}
+  .filters{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+  .filters button{padding:4px 10px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-size:12px;transition:.15s;font-family:inherit}
+  .filters button:hover{background:var(--panel2)}
+  .filters button.on{background:var(--accent);color:#0d1117;border-color:var(--accent);font-weight:600}
+  .filters .sep{width:1px;background:var(--line);margin:2px 6px}
+  .toggle{padding:4px 12px;border-radius:16px;border:1px solid var(--purple);background:transparent;color:var(--purple);cursor:pointer;font-size:12px;font-family:inherit;margin-left:auto}
+  .toggle.on{background:var(--purple);color:#0d1117;font-weight:600}
+  .newtag{margin-left:6px;font-size:10px;background:var(--green);color:#0d1117;border-radius:8px;padding:1px 6px;vertical-align:middle;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  thead th{position:sticky;top:0;background:var(--panel2);color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:1.2px;padding:10px 12px;text-align:left;border-bottom:2px solid var(--line);z-index:5}
+  tbody tr{border-bottom:1px solid var(--line)}
+  tbody tr:hover{background:var(--panel)}
+  tbody tr.derived{background:rgba(188,140,255,.04)}
+  tbody tr.derived:hover{background:rgba(188,140,255,.09)}
+  td{padding:8px 12px;vertical-align:top}
+  td.w{font-family:'Courier New',monospace;color:var(--gold);font-weight:700;font-size:16px;white-space:nowrap;width:170px}
+  tbody tr.derived td.w{color:var(--purple)}
+  td.t{color:var(--accent);font-style:italic;white-space:nowrap;width:140px}
+  td.p{color:var(--muted);font-size:12px;white-space:nowrap;width:80px}
+  td.m{color:var(--text)}
+  .ex{color:var(--muted);font-size:13px;font-style:italic;margin-top:3px}
+  .ex b{color:var(--accent);font-weight:600}
+  .audiobtn{margin-left:8px;cursor:pointer;border:none;background:none;font-size:15px;opacity:.55;transition:.15s;padding:0 2px}
+  .audiobtn:hover{opacity:1;transform:scale(1.15)}
+  .empty{padding:40px;text-align:center;color:var(--muted)}
+  .hint{color:var(--muted);font-size:13px;padding:10px 0 0}
+  /* Тренажёр */
+  .trainer{max-width:640px;margin:0 auto}
+  .tsetup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+  .tsetup button{padding:9px 18px;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-family:inherit;font-size:13px}
+  .tsetup button.on{background:var(--accent);color:#0d1117;border-color:var(--accent);font-weight:600}
+  .tstart{background:var(--green)!important;color:#0d1117!important;border-color:var(--green)!important;font-weight:700;font-size:15px!important;padding:10px 30px!important;border-radius:22px!important}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:38px 26px;text-align:center;min-height:220px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+  .card .front{font-size:26px;font-weight:700}
+  .card .front small{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:6px}
+  .card .back{font-size:34px;font-weight:700;color:var(--gold);font-family:'Courier New',monospace}
+  .card .back .tr{font-size:18px;color:var(--accent);font-weight:400;font-style:italic}
+  .card .meow{color:var(--muted);font-size:13px}
+  .tbtns{display:flex;gap:10px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+  .tbtns button{padding:10px 24px;border-radius:20px;border:none;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600}
+  .bknow{background:var(--green);color:#0d1117}
+  .brepeat{background:var(--red);color:#fff}
+  .bshow{background:var(--accent);color:#0d1117}
+  .prog{height:6px;border-radius:3px;background:var(--panel2);margin:14px 0;overflow:hidden}
+  .prog div{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));transition:width .3s}
+  .result{font-size:22px;font-weight:700;text-align:center;padding:30px 0}
+  .result span{color:var(--green)}
+  .tstat{color:var(--muted);font-size:13px;margin-top:10px;text-align:center}
+  .done-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+  .done-list span{font-size:12px;border:1px solid var(--green);color:var(--green);border-radius:12px;padding:2px 10px;font-family:'Courier New',monospace}
+</style>
+</head>
+<body>
+<header>
+  <h1>Þarun · Большой словарь</h1>
+  <div class="stats">Базовых: <b id="stBase">—</b> · Производных: <b id="stDer">—</b> · Показано: <b id="stShow">—</b> · Ударение на первый слог · Слово ≤ 7 знаков</div>
+</header>
+
+<details class="grammar">
+  <summary>Грамматика Þarun — частицы, время, множественное число</summary>
+  <div class="gbody">
+    <table>
+      <tr><td class="gw">ve</td><td>прошедшее время — ставится перед глаголом</td><td class="ge">Ja <b>ve</b> ga til skola. — Я ходил в школу.</td></tr>
+      <tr><td class="gw">fa</td><td>будущее время — ставится перед глаголом</td><td class="ge">Þu <b>fa</b> kom. — Ты придёшь.</td></tr>
+      <tr><td class="gw">lu</td><td>множественное число — ставится после существительного</td><td class="ge">Fisk <b>lu</b> ve dar. — Рыбы были там.</td></tr>
+      <tr><td class="gw">a</td><td>вопросительная частица — ставится в начало предложения</td><td class="ge"><b>A</b> þu ve sjuk? — Ты болел?</td></tr>
+      <tr><td class="gw">hav</td><td>«иметь» — вместо русского «у меня есть»</td><td class="ge">Ja hav hungr. — Я голоден (букв. «я имею голод»).</td></tr>
+    </table>
+    <div class="legend">þ = «т» межзубный · ð = «д» межзубный · j после согласной смягчает: bj = бь, kj = кь, mj = мь, skj = шь.</div>
+  </div>
+</details>
+
+<div class="wrap">
+  <div class="controls">
+    <div class="tabs">
+      <button id="tabDict" class="on" onclick="showTab('dict')">📖 Словарь</button>
+      <button id="tabTrain" onclick="showTab('train')">🎯 Тренажёр</button>
+    </div>
+    <div id="dictControls">
+      <input id="q" type="text" placeholder="Поиск: слово, транскрипция или перевод…">
+      <div class="filters" id="filters"></div>
+    </div>
+  </div>
+
+  <div id="viewDict">
+    <table>
+      <thead><tr><th>Слово</th><th>Транскрипция</th><th>Ч. речи</th><th>Перевод</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="empty" style="display:none">Ничего не найдено.</div>
+    <div class="hint">Фиолетовым — производные слова (отмеченные вручную, по правилам: -or «тот, кто», -in «маленький», -un «большой», -ia «качество», -em «наречие», -la «место для»). Зелёным тегом NEW отмечены слова, добавленные в этой версии. Кнопка 🔊 озвучивает слово.</div>
+  </div>
+
+  <div id="viewTrain" style="display:none">
+    <div class="trainer">
+      <div class="tsetup">
+        <button id="mRand" class="on">🎲 10 случайных</button>
+        <button id="mToday">📅 Слова дня</button>
+        <span class="sep" style="width:1px;height:24px;background:var(--line)"></span>
+        <button id="dRu" class="on">рус → Þarun</button>
+        <button id="dTh">Þarun → рус</button>
+        <button class="tstart" onclick="startSession()">Начать</button>
+      </div>
+      <div class="prog"><div id="progFill" style="width:0%"></div></div>
+      <div id="trainArea"></div>
+      <div class="tstat" id="tstat"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RAW = `
+ʒi|жи|m|я
+þu|ту|m|ты
+qel|кэл|m|он
+vön|вён|m|она
+ðet|дет|m|оно, это
+ǝm|эм|m|мы
+šu|шу|m|вы
+čai|чай|m|они
+se|сэ|m|себя
+ʒir|жир|m|мой
+þur|тур|m|твой
+qelir|кэлир|m|его
+vönir|вёнир|m|её
+ǝmir|эмир|m|наш
+šur|шур|m|ваш
+čair|чаир|m|их
+ku|ку|m|кто
+ko|ко|m|что
+kve|квэ|m|где
+kvan|кван|m|когда
+kvor|квор|m|почему
+kvis|квис|m|как
+kvol|квол|m|сколько
+ka|ка|h|вопрос
+ǝn|эн|h|да
+nø|нё|h|не, нет
+lu|лу|h|мн. число
+ve|вэ|h|прош. время
+fa|фа|h|буд. время
+a|а|h|приказ
+u|у|k|и
+o|о|k|или
+ba|ба|k|но
+si|си|k|если
+vai|вай|k|потому что
+ja|я|h|да (разг.)
+tre|трэ|n|очень
+tro|тро|n|слишком
+anke|анкэ|n|тоже
+solo|соло|n|только
+hir|хир|n|здесь
+dar|дар|n|там
+nun|нун|n|сейчас
+tam|там|n|тогда
+sempre|сэмпрэ|n|всегда
+nunka|нунка|n|никогда
+ofte|офтэ|n|часто
+kande|кандэ|n|иногда
+forsan|форсан|n|может быть
+sert|сэрт|n|конечно
+kuna|куна|n|вместе
+jao|яо|h|ага
+nul|нул|c|0
+ǝn|эн|c|1
+du|ду|c|2
+tri|три|c|3
+kvar|квар|c|4
+pæn|пэн|c|5
+sex|сэкс|c|6
+sep|сэп|c|7
+okt|окт|c|8
+non|нон|c|9
+dek|дэк|c|10
+dekǝn|дэкэн|c|11
+dekdu|дэкду|c|12
+dudek|дудэк|c|20
+tridek|тридэк|c|30
+kvardek|квардэк|c|40
+pændek|пэндэк|c|50
+sent|сэнт|c|100
+mil|мил|c|1000
+milon|милон|c|миллион
+hǝlp|хэлп|c|половина
+idag|идаг|n|сегодня
+imorn|иморн|n|завтра
+igør|игёр|n|вчера
+tid|тид|s|время
+tim|тим|s|час
+min|мин|s|минута
+sekund|сэкунд|s|секунда
+dag|даг|s|день
+næt|нэт|s|ночь
+vik|вик|s|неделя
+møn|мён|s|месяц
+jær|йэр|s|год
+mor|мор|s|утро
+kveld|квэлд|s|вечер
+midag|мидаг|s|полдень
+midnæt|миднэт|s|полночь
+mandag|мандаг|s|понедельник
+tisdag|тисдаг|s|вторник
+onsdag|онсдаг|s|среда
+torsdag|торсдаг|s|четверг
+fredag|фрэдаг|s|пятница
+lørdag|лёрдаг|s|суббота
+søndag|сёндаг|s|воскресенье
+januar|януар|s|январь
+februar|фэбруар|s|февраль
+mars|марс|s|март
+april|април|s|апрель
+mai|май|s|май
+juni|юни|s|июнь
+juli|юли|s|июль
+august|аугуст|s|август
+septem|сэптэм|s|сентябрь
+oktob|октоб|s|октябрь
+novem|новэм|s|ноябрь
+desem|дэсэм|s|декабрь
+vinter|винтэр|s|зима
+somr|сомр|s|лето
+høst|хёст|s|осень
+vår|вор|s|весна
+alltid|алтид|n|всегда
+sjel|шель|n|редко
+snart|снарт|n|скоро, быстро
+sen|сэн|n|поздно
+tidlig|тидлиг|n|рано
+fortid|фортид|s|прошлое
+fremtid|фрэмтид|s|будущее
+nåtid|нотид|s|настоящее
+þar|тар|s|человек
+vir|вир|s|мужчина
+fen|фэн|s|женщина
+čild|чилд|s|ребёнок
+barn|барн|s|дитя
+mir|мир|s|мать
+pir|пир|s|отец
+braþ|брат|s|брат
+sist|сист|s|сестра
+amik|амик|s|друг
+fam|фам|s|семья
+nom|ном|s|имя
+folk|фолк|s|народ
+reks|рэкс|s|король
+dron|дрон|s|королева
+mæst|мэст|s|учитель
+stud|студ|s|ученик
+med|мэд|s|врач
+kærb|кэрб|s|работник
+komp|комп|s|товарищ
+son|сон|s|сын
+dotr|дотр|s|дочь
+onkl|онкл|s|дядя
+tant|тант|s|тётя
+nab|наб|s|сосед
+gæst|гэст|s|гость
+brüd|брюд|s|невеста
+brüg|брюг|s|жених
+enk|энк|s|вдовец
+enka|энка|s|вдова
+tvær|твэр|s|близнец
+ven|вэн|s|друг
+fiend|фиэнд|s|враг
+lærer|лэрэр|s|учитель (школы)
+lege|лэгэ|s|врач
+bonde|бондэ|s|крестьянин
+smið|смид|s|кузнец
+bakar|бакар|s|пекарь
+kokk|кокк|s|повар
+snekr|снэкр|s|плотник
+murar|мурар|s|каменщик
+malar|малар|s|художник
+sangr|сангр|s|певец
+dansr|данср|s|танцор
+skrivr|скривр|s|писатель
+lesr|лэср|s|читатель
+kjørr|кьёрр|s|водитель
+flygr|флыгр|s|пилот
+sailr|сайлр|s|моряк
+soldat|солдат|s|солдат
+politi|полити|s|полицейский
+brann|бранн|s|пожарный
+baker|бакэр|s|булочник
+gartn|гартн|s|садовник
+fiskr|фискр|s|рыбак
+jægr|йэгр|s|охотник
+handl|хандл|s|торговец, ладонь
+bankr|банкр|s|банкир
+advok|адвок|s|адвокат
+prest|прэст|s|священник
+munk|мунк|s|монах
+nonne|ноннэ|s|монахиня
+kæp|кэп|s|голова
+ok|ок|s|глаз
+orl|орл|s|ухо
+næs|нэс|s|нос
+boka|бока|s|рот
+dænt|дэнт|s|зуб
+man|ман|s|рука (кисть)
+ped|пэд|s|нога, ступня
+kord|корд|s|сердце
+sang|санг|s|кровь, песня
+kæv|кэв|s|волосы
+derm|дэрм|s|кожа
+ost|ост|s|кость
+stom|стом|s|живот
+tung|тунг|s|язык (орган)
+nak|нак|s|шея
+skul|скул|s|плечо
+arm|арм|s|рука (от плеча)
+fing|финг|s|палец
+knæ|кнэ|s|колено
+hjær|хйэр|s|мозг
+lung|лунг|s|лёгкое
+njur|нюр|s|почка
+ryg|рыг|s|спина
+brøst|брёст|s|грудь
+kind|кинд|s|щека
+pann|панн|s|лоб
+lepp|лэпп|s|губа
+tunge|тунгэ|s|кончик языка
+hæl|хэл|s|пятка
+tå|то|s|палец ноги
+albog|албог|s|локоть
+negl|нэгл|s|ноготь
+øjen|ёен|s|веко
+bryn|брын|s|бровь, кофе
+vipp|випп|s|ресница
+helse|хэлсэ|s|здоровье
+sjuk|шюк|a|больной
+frisk|фриск|a|здоровый
+feber|фэбэр|s|жар
+hoste|хостэ|s|кашель
+snue|снуэ|s|насморк
+sår|сор|s|рана
+arr|арр|s|шрам
+verk|вэрк|s|боль, работа
+pille|пиллэ|s|таблетка
+sprøyt|спрёйт|s|укол
+band|банд|s|бинт
+hjelp|хйэлп|s|помощь
+fare|фарэ|s|опасность
+søl|сёл|s|солнце
+lün|люн|s|луна
+stel|стэл|s|звезда
+skai|скай|s|небо
+ter|тэр|s|земля
+væt|вэт|s|вода
+fyr|фыр|s|огонь
+ael|аэл|s|воздух
+vind|винд|s|ветер
+plu|плу|s|дождь
+snæ|снэ|s|снег
+nub|нуб|s|облако
+mønt|мёнт|s|гора
+riv|рив|s|река
+mær|мэр|s|море
+læk|лэк|s|озеро
+šav|шав|s|лес
+træ|трэ|s|дерево
+flør|флёр|s|цветок
+græs|грэс|s|трава
+køl|кёл|s|камень
+sænd|сэнд|s|песок
+is|ис|s|лёд
+lüm|люм|s|свет
+mørk|мёрк|s|тьма
+vær|вэр|s|погода
+dal|дал|s|долина
+høg|хёг|s|холм
+kyst|кюст|s|берег
+bølg|бёлг|s|волна
+storm|сторм|s|буря
+torden|тордэн|s|гром
+lyn|лын|s|молния
+regnb|рэгнб|s|радуга
+ø|ё|s|остров
+sand|санд|s|песок
+støv|стёв|s|пыль
+damp|дамп|s|пар
+røk|рёк|s|дым
+aske|аскэ|s|пепел, ясень
+jord|йорд|s|почва
+leir|лэйр|s|глина
+grus|грус|s|гравий
+klipp|клипп|s|скала
+grotte|гроттэ|s|пещера
+eng|энг|s|луг
+myr|мыр|s|болото
+ørken|ёркэн|s|пустыня
+jungel|юнгэл|s|джунгли
+tundra|тундра|s|тундра
+savann|саванн|s|саванна
+vidde|виддэ|s|простор
+sol|сол|s|солнце
+solskj|солшь|s|солнечно
+oversk|овэрск|s|облачно
+tåke|токэ|s|туман
+frost|фрост|s|мороз
+varme|вармэ|s|тепло
+kulde|кулдэ|s|холод
+regn|рэгн|s|дождь
+hagl|хагл|s|град
+sludd|слудд|s|мокрый снег
+plante|плантэ|s|растение
+blomst|бломст|s|цветок
+bær|бэр|s|ягода
+frukt|фрукт|s|плод
+frø|фрё|s|семя
+rot|рот|s|корень
+stilk|стилк|s|стебель
+kvist|квист|s|ветка
+løv|лёв|s|лист, лев
+bark|барк|s|кора
+bjørk|бьёрк|s|берёза
+eik|эйк|s|дуб
+furu|фуру|s|сосна
+gran|гран|s|ель
+lind|линд|s|липа
+bøk|бёк|s|бук
+alm|алм|s|вяз
+lønn|лённ|s|клён
+palm|палм|s|пальма
+rose|росэ|s|роза
+tulip|тулип|s|тюльпан
+lilje|лилье|s|лилия
+kaktus|кактус|s|кактус
+gress|грэсс|s|трава
+bist|бист|s|животное
+hæv|хэв|s|собака
+mæu|мэу|s|кошка
+fugl|фугл|s|птица
+fisk|фиск|s|рыба
+hørs|хёрс|s|лошадь
+kü|кю|s|корова
+svøn|свён|s|свинья
+søp|сёп|s|овца
+müs|мюс|s|мышь
+varg|варг|s|волк
+bjøn|бьён|s|медведь
+kräk|крэк|s|насекомое
+orm|орм|s|змея
+spind|спинд|s|паук
+rev|рэв|s|лис
+hjort|йорт|s|олень
+elg|элг|s|лось
+kanin|канин|s|кролик
+hauk|хаук|s|ястреб
+ugl|угл|s|сова
+ørn|ёрн|s|орёл
+svan|сван|s|лебедь
+and|анд|s|утка
+høna|хёна|s|курица
+gas|гас|s|гусь
+ap|ап|s|обезьяна
+esel|эсэл|s|осёл
+geit|гэйт|s|коза
+får|фор|s|баран
+kalkun|калкун|s|индюк
+due|дуэ|s|голубь
+kraka|крака|s|ворона
+skjære|шьэрэ|s|сорока
+fink|финк|s|зяблик
+linerle|линэрлэ|s|трясогузка
+flagg|флагг|s|бабочка
+bi|би|s|пчела
+maur|маур|s|муравей
+flue|флуэ|s|муха
+mygg|мыгг|s|комар
+edder|эддэр|s|паук
+snegl|снэгл|s|улитка
+krabbe|краббэ|s|краб
+hummer|хуммэр|s|омар
+sel|сэл|s|тюлень
+hval|хвал|s|кит
+hai|хай|s|акула
+delfin|дэлфин|s|дельфин
+blekks|блэккс|s|осьминог
+krokod|крокод|s|крокодил
+skilp|скилп|s|черепаха
+frosk|фроск|s|лягушка
+øgle|ёглэ|s|ящерица
+mat|мат|s|еда
+brøt|брёт|s|хлеб
+mjølk|мьёлк|s|молоко
+kjøt|кьёт|s|мясо
+früt|фрют|s|фрукт
+æpl|эпл|s|яблоко
+oran|оран|s|апельсин
+bæn|бэн|s|банан
+grøn|грён|s|овощ
+pært|пэрт|s|картофель
+rïs|рис|s|рис
+süp|сюп|s|суп
+salt|салт|s|соль
+søk|сёк|s|сахар
+øl|ёл|s|масло растительное
+smør|смёр|s|масло сливочное
+æg|эг|s|яйцо
+kæs|кэс|s|сыр
+þe|тэ|s|чай
+bjur|бюр|s|пиво
+vïn|вин|s|вино
+jus|юс|s|сок
+honig|хониг|s|мёд
+flesk|флэск|s|бекон
+pøls|пёльс|s|колбаса
+krabb|крабб|s|краб (мясо)
+reke|рэкэ|s|креветка
+hvet|хвэт|s|пшеница
+havr|хавр|s|овёс
+bygg|быгг|s|ячмень
+rug|руг|s|рожь
+mais|маис|s|кукуруза
+bønne|бённэ|s|боб
+ert|эрт|s|горох
+løk|лёк|s|лук
+hvitl|хвитл|s|чеснок
+gulr|гулр|s|морковь
+kål|кол|s|капуста
+agurk|агурк|s|огурец
+tomat|томат|s|помидор
+paprik|паприк|s|перец
+salat|салат|s|салат
+sopp|сопп|s|гриб
+nøtt|нётт|s|орех
+mandel|мандэл|s|миндаль
+rosin|розин|s|изюм
+svisk|свиск|s|чернослив
+sitron|ситрон|s|лимон
+pære|пэрэ|s|груша, лампа
+fersk|фэрск|s|персик
+plomme|пломмэ|s|слива
+kirse|кирсэ|s|черешня
+jordb|йордб|s|земляника
+bring|бринг|s|малина
+bjørn|бьёрн|s|ежевика
+blåb|блоб|s|черника
+traneb|транэб|s|клюква
+kokos|кокос|s|кокос
+kakao|какао|s|какао
+kake|какэ|s|торт
+kjeks|кьэкс|s|печенье
+boller|боллэр|s|булочка
+krem|крэм|s|крем
+saus|саус|s|соус
+suppe|суппэ|s|суп
+gryte|грытэ|s|кастрюля, горшок
+pizza|пицца|s|пицца
+pasta|паста|s|паста
+nudel|нудэл|s|лапша
+ris|рис|s|рис
+hüs|хюс|s|дом
+rum|рум|s|комната
+dør|дёр|s|дверь
+glæs|глэс|s|окно
+bord|борд|s|стол
+stöl|стёл|s|стул
+sæng|сэнг|s|кровать
+køk|кёк|s|кухня
+bæd|бэд|s|ванна
+toa|тоа|s|туалет
+nøk|нёк|s|ключ
+mür|мюр|s|стена
+golf|голф|s|пол
+tak|так|s|крыша
+hæg|хэг|s|сад
+sköl|скёл|s|школа
+kont|конт|s|офис
+but|бут|s|магазин
+mark|марк|s|рынок
+stab|стаб|s|город
+þorp|торп|s|деревня
+veg|вэг|s|дорога
+gat|гат|s|улица
+brü|брю|s|мост
+bil|бил|s|машина
+tog|тог|s|поезд
+büs|бюс|s|автобус
+fly|флы|s|самолёт
+skip|скип|s|корабль
+bok|бок|s|книга
+pap|пап|s|бумага
+penn|пэнн|s|ручка
+brev|брэв|s|письмо
+ord|орд|s|слово
+tal|тал|s|число
+lüd|люд|s|музыка
+søng|сёнг|s|песня
+spel|спэл|s|игра
+peng|пэнг|s|деньги
+pris|прис|s|цена
+lamp|ламп|s|лампа
+speil|спэйл|s|зеркало
+klokk|клокк|s|часы
+kniv|книв|s|нож
+gafl|гафл|s|вилка
+skei|скэй|s|ложка
+tall|талл|s|тарелка
+kopp|копп|s|чашка
+flask|фласк|s|бутылка
+sekk|сэкк|s|мешок
+kass|касс|s|ящик
+hamr|хамр|s|молоток
+spik|спик|s|гвоздь
+tau|тау|s|верёвка
+nål|нол|s|игла, булавка
+saks|сакс|s|ножницы
+børst|бёрст|s|щётка
+søba|сёба|s|мыло
+hånd|хонд|s|рука
+taller|таллэр|s|блюдо
+skål|скол|s|миска
+stekp|стэкп|s|сковорода
+kjele|кьэлэ|s|котёл
+visp|висп|s|венчик
+sikt|сикт|s|сито
+kvern|квэрн|s|мельница
+skje|шье|s|половник
+søppel|сёппэл|s|мусор
+feie|фэйэ|s|метла
+mopp|мопп|s|швабра
+klut|клут|s|тряпка
+vask|васк|s|раковина
+kran|кран|s|кран
+dusj|дюшь|s|душ
+seng|сэнг|s|кровать
+pute|путэ|s|подушка
+dyne|дынэ|s|одеяло
+laken|лакэн|s|простыня
+teppe|тэппэ|s|ковёр
+gardin|гардин|s|штора
+hylle|хыллэ|s|полка
+skap|скап|s|шкаф
+skuff|скуфф|s|ящик
+håndt|хондт|s|ручка двери
+trapp|трапп|s|лестница
+heis|хэйс|s|лифт
+pipe|пипэ|s|труба
+ovn|овн|s|печь
+peis|пэйс|s|камин
+stikk|стикк|s|розетка
+lysk|лыск|s|фонарь
+hammer|хаммэр|s|молоток
+sag|саг|s|пила
+øks|ёкс|s|топор
+spade|спадэ|s|лопата
+riva|рива|s|грабли
+skru|скру|s|винт
+skrue|скруэ|s|отвёртка
+tang|танг|s|плоскогубцы
+fil|фил|s|напильник, файл
+syl|сыл|s|шило
+klæd|клэд|s|одежда
+skjort|шьорт|s|рубашка
+bux|букс|s|брюки
+sko|ско|s|обувь
+hæt|хэт|s|шапка
+jak|як|s|куртка
+kjol|кьёл|s|платье
+strømp|стрёмп|s|носок
+hansk|ханск|s|перчатка
+belte|бэлтэ|s|ремень
+knapp|кнапп|s|пуговица
+frakk|фракк|s|пальто
+skjerf|шьэрф|s|шарф
+lue|луэ|s|шапка
+støvl|стёвл|s|сапог
+sandal|сандал|s|сандалия
+tøffel|тёффэл|s|тапок
+sokk|сокк|s|носок
+truse|трусэ|s|трусы
+bh|бх|s|бюстгальтер
+skjørt|шьёрт|s|юбка
+kåpe|копэ|s|пальто женское
+dress|дрэсс|s|костюм
+vest|вэст|s|жилет
+slips|слипс|s|галстук
+smekk|смэкк|s|фартук
+kappe|каппэ|s|накидка
+krave|кравэ|s|воротник
+erme|эрмэ|s|рукав
+lomme|ломмэ|s|карман
+glidel|глидэл|s|молния
+tråd|трод|s|нитка
+søm|сём|s|шов
+kvit|квит|a|белый
+svart|сварт|a|чёрный
+rød|рёд|a|красный
+blå|бло|a|синий
+grøn|грён|a|зелёный
+gul|гул|a|жёлтый
+oransj|ораншь|a|оранжевый
+lilla|лилла|a|фиолетовый
+brun|брун|a|коричневый
+grå|гро|a|серый
+rosa|роза|a|розовый
+beige|бэйгэ|a|бежевый
+gull|гулл|a|золотой
+sølv|сёль|a|серебряный
+mørk|мёрк|a|тёмный
+lys|лыс|a|светлый
+blank|бланк|a|блестящий
+matte|маттэ|a|матовый
+rund|рунд|a|круглый
+firk|фирк|a|квадратный
+trekan|трэкан|a|треугольный
+rekt|рэкт|a|прямоугольный
+oval|овал|a|овальный
+flat|флат|a|плоский
+krum|крум|a|кривой
+rett|рэтт|a|прямой, правильный
+spiss|списс|a|острый
+butt|бутт|a|тупой
+stor|стор|a|большой
+lil|лил|a|маленький
+vid|вид|a|широкий
+smal|смал|a|узкий
+djup|дюп|a|глубокий
+grunn|грунн|a|мелкий
+høg|хёг|a|высокий
+læg|лэг|a|низкий
+lang|ланг|a|длинный
+kort|корт|a|короткий
+tung|тунг|a|тяжёлый
+lett|лэтт|a|лёгкий
+sterk|стэрк|a|крепкий
+svak|свак|a|слабый
+hard|хард|a|твёрдый
+mjuk|мьюк|a|мягкий
+glatt|глатт|a|гладкий
+ru|ру|a|шершавый
+kald|калд|a|холодный
+varm|варм|a|тёплый
+het|хэт|a|горячий
+kjøl|кьёл|a|прохладный
+tørr|тёрр|a|сухой
+blaut|блаут|a|мокрый
+rein|рэйн|a|чистый
+skit|скит|a|грязный
+kær|кэр|s|любовь
+räd|рэд|s|страх
+glæd|глэд|s|радость
+sørg|сёрг|s|грусть
+vred|врэд|s|гнев
+høp|хёп|s|надежда
+tænk|тэнк|s|идея
+sann|санн|s|истина
+løgn|лёгн|s|ложь
+sinne|синнэ|s|злость
+skam|скам|s|стыд
+stolt|столт|s|гордость
+sjal|шал|s|ревность
+lengt|лэнгт|s|тоска
+lykke|лыккэ|s|счастье
+ulykke|улыккэ|s|несчастье
+ro|ро|s|покой
+uro|уро|s|тревога
+spenn|спэнн|s|волнение
+glede|глэдэ|s|удовольствие
+smerte|смэртэ|s|боль
+trøst|трёст|s|утешение
+tvil|твил|s|сомнение
+tro|тро|s|вера
+viten|витэн|s|знание
+visdom|висдом|s|мудрость
+dårsk|дорск|s|глупость
+mot|мот|s|мужество
+feig|фэйг|s|трусость
+ærlig|эрлиг|a|честный
+falsk|фальск|a|фальшивый
+god|год|a|добрый, вкусный
+slem|слэм|a|злой
+blid|блид|a|мягкий
+brå|бро|a|резкий
+rolig|ролиг|a|спокойный
+hektisk|хэктиск|a|суетливый
+glad|глад|a|весёлый, радостный
+trist|трист|a|печальный
+frekk|фрэкк|a|дерзкий
+sjen|шэн|a|застенчивый
+modig|модиг|a|смелый
+redd|рэдд|a|испуганный
+nysgjer|нысгьер|a|любопытный
+lat|лат|a|ленивый
+flittig|флиттиг|a|прилежный
+klok|клок|a|умный, мудрый
+dum|дум|a|глупый
+stille|стиллэ|a|тихий
+høylytt|хёйлытт|a|громкий
+rik|рик|a|богатый
+fattig|фаттиг|a|бедный
+stolt|столт|a|гордый
+ydmyk|ыдмык|a|смиренный
+tålmod|толмод|a|терпеливый
+utålmod|утолмод|a|нетерпеливый
+trofast|трофаст|a|верный
+utro|утро|a|неверный
+retfær|рэтфэр|a|справедливый
+urett|урэтт|a|несправедливый
+feil|фэйл|a|неправильный
+viktig|виктиг|a|важный
+uviktig|увиктиг|a|неважный
+vanlig|ванлиг|a|обычный
+uvanlig|уванлиг|a|необычный
+merke|мэркэ|a|странный
+rar|рар|a|необычный
+sjeldn|шэлдн|a|редкий
+spesiel|спэсиэл|a|особый
+samme|саммэ|a|такой же
+ulik|улик|a|другой
+fri|фри|a|свободный
+bunden|бундэн|a|связанный
+sorg|сорг|a|печальный
+vakker|ваккэр|a|красивый
+stygg|стыгг|a|уродливый
+søt|сёт|a|милый
+ekkel|эккэл|a|противный
+vond|вонд|a|невкусный
+ær|эр|v|быть
+hav|хав|v|иметь
+gör|гёр|v|делать
+ga|га|v|идти
+kom|ком|v|приходить
+sæ|сэ|v|видеть
+hør|хёр|v|слышать
+tal|тал|v|говорить
+sig|сиг|v|сказать
+vet|вэт|v|знать
+tænk|тэнк|v|думать
+vil|вил|v|хотеть
+behøv|бэхёв|v|нуждаться
+kan|кан|v|мочь
+skal|скал|v|должен
+elsk|элск|v|любить
+lik|лик|v|нравиться
+hat|хат|v|ненавидеть
+æt|эт|v|есть
+drik|дрик|v|пить
+sov|сов|v|спать
+vakn|вакн|v|просыпаться
+verk|вэрк|v|работать
+lær|лэр|v|учиться
+læs|лэс|v|читать
+skriv|скрив|v|писать, печатать
+kjøp|кьёп|v|покупать
+selg|сэлг|v|продавать
+gi|ги|v|давать
+ta|та|v|брать
+apn|апн|v|открывать
+lukk|лукк|v|закрывать
+start|старт|v|начинать
+slutt|слутт|v|заканчивать
+hjælp|хйэлп|v|помогать
+lek|лэк|v|играть
+syng|сынг|v|петь
+dans|данс|v|танцевать
+løp|лёп|v|бежать
+vandr|вандр|v|гулять
+sitt|ситт|v|сидеть
+sta|ста|v|стоять
+ligg|лигг|v|лежать
+vent|вэнт|v|ждать
+spør|спёр|v|спрашивать
+svar|свар|v|отвечать
+finn|финн|v|находить
+mist|мист|v|терять
+vinn|винн|v|побеждать
+dø|дё|v|умирать
+lev|лэв|v|жить
+læ|лэ|v|смеяться
+grøt|грёт|v|плакать
+smil|смил|v|улыбаться
+reis|рэйс|v|путешествовать
+kjør|кьёр|v|водить
+flyg|флыг|v|летать
+svøm|свём|v|плавать
+bygg|быгг|v|строить
+bryt|брыт|v|ломать
+vask|васк|v|мыть
+reng|рэнг|v|чистить
+kok|кок|v|готовить
+kall|калл|v|звать
+send|сэнд|v|посылать
+fǝ|фэ|v|получать
+velg|вэлг|v|выбирать
+endr|эндр|v|менять
+møt|мёт|v|встречать
+husk|хуск|v|помнить
+glem|глэм|v|забывать
+forsta|форста|v|понимать
+tru|тру|v|верить
+prøv|прёв|v|пытаться
+bruk|брук|v|использовать
+skap|скап|v|создавать
+hvisk|хвиск|v|шептать
+rop|роп|v|кричать
+kyss|кысс|v|целовать
+favn|фавн|v|обнимать
+kast|каст|v|бросать
+grip|грип|v|хватать
+slepp|слэпп|v|отпускать
+treff|трэфф|v|попадать
+grav|грав|v|копать
+plant|плант|v|сажать
+syd|сыд|v|шить
+strikk|стрикк|v|вязать
+skjær|шьэр|v|резать
+hugg|хугг|v|рубить
+sag|саг|v|пилить
+bor|бор|v|сверлить
+trykk|трыкк|v|давить, нажимать
+dra|дра|v|тянуть, уходить
+skyv|скыв|v|толкать
+løft|лёфт|v|поднимать
+senk|сэнк|v|опускать
+snu|сну|v|поворачивать
+fall|фалл|v|падать
+hopp|хопп|v|прыгать
+stig|стиг|v|подниматься
+kjøre|кьёрэ|v|ехать
+reise|рэйсэ|v|уезжать
+komme|коммэ|v|прибывать
+bli|бли|v|становиться
+være|вэрэ|v|пребывать
+bo|бо|v|проживать
+eie|эйэ|v|владеть
+låne|лонэ|v|одалживать
+skyld|скылд|v|быть должным
+betale|бэталэ|v|платить
+koste|костэ|v|стоить
+selge|сэлгэ|v|продавать
+kjøpe|кьёпэ|v|покупать
+bytte|быттэ|v|обменивать
+dele|дэлэ|v|делить, делиться
+samle|самлэ|v|собирать
+telle|тэллэ|v|считать
+måle|молэ|v|измерять
+veie|вэйэ|v|взвешивать
+sammenl|саммэнл|v|сравнивать
+velge|вэлгэ|v|выбирать, решать
+prøve|прёвэ|v|пробовать
+lykk|лыкк|v|удаваться
+mislykk|мислыкк|v|терпеть неудачу
+klare|кларэ|v|справляться
+orke|оркэ|v|осилить
+gidde|гиддэ|v|соблаговолить
+tørre|тёррэ|v|сметь
+våge|вогэ|v|осмелиться
+tillat|тилла|v|позволять
+forby|форбы|v|запрещать
+påkrev|покрэв|v|требовать
+tvinge|твингэ|v|принуждать
+overtal|овэртал|v|убеждать
+påvirke|повиркэ|v|влиять
+kontr|контр|v|проверять
+styr|стыр|v|управлять
+lede|лэдэ|v|вести
+følge|фёльгэ|v|следовать
+forlat|форла|v|покидать
+forla|форла|v|прощать
+tilgi|тилги|v|прощать
+huske|хускэ|v|помнить, вспоминать
+kjenne|кьэннэ|v|знать (быть знакомым)
+vite|витэ|v|знать (факт)
+forstå|форсто|v|понимать
+mene|мэнэ|v|полагать
+tro|тро|v|считать
+tville|твиллэ|v|сомневаться
+håpe|хопэ|v|надеяться
+ønske|ёнскэ|v|желать
+drømme|дрёммэ|v|мечтать
+forest|форэст|v|представлять
+innbil|иннбил|v|воображать
+glemme|глэммэ|v|забывать
+oppdag|оппдаг|v|обнаруживать
+finne|финнэ|v|находить
+leite|лэйтэ|v|искать
+miste|мистэ|v|терять
+bestem|бэстэм|v|решать
+planlæg|планлэг|v|планировать
+forbred|форбрэд|v|готовить
+gjør|гёр|v|делать
+utfør|утфёр|v|выполнять
+fullfør|фуллфёр|v|завершать
+fortset|фортсэт|v|продолжать
+avslut|авслут|v|завершать
+begyn|бэгын|v|начинать
+godt|годт|n|хорошо
+vondt|вондт|n|плохо
+sakt|сакт|n|медленно
+i|и|p|в
+pa|па|p|на
+und|унд|p|под
+över|ёвэр|p|над
+til|тил|p|к, в
+fra|фра|p|от, из
+med|мэд|p|с
+uten|утэн|p|без
+for|фор|p|для
+om|ом|p|о
+mell|мэлл|p|между
+før|фёр|p|перед
+ett|этт|p|после
+nær|нэр|n|рядом
+fjern|фйэрн|n|далеко
+gjenn|гйэнн|p|через
+av|ав|p|принадлежащий
+opp|опп|n|вверх
+ned|нэд|n|вниз
+inn|инн|n|внутрь
+ut|ут|n|наружу
+hit|хит|n|сюда
+dit|дит|n|туда
+bak|бак|p|за, позади
+fram|фрам|n|вперёд
+tilbake|тилбакэ|n|назад
+her|хэр|n|здесь
+der|дэр|n|там
+oppe|оппэ|n|наверху
+nede|нэдэ|n|внизу
+ute|утэ|n|снаружи
+inne|иннэ|n|внутри
+hjem|йэм|n|домой
+hjemme|йэммэ|n|дома
+borte|бортэ|n|в отъезде
+Europa|эуропа|s|Европа
+Asia|асиа|s|Азия
+Afrika|африка|s|Африка
+Amerika|амэрика|s|Америка
+Austral|аустрал|s|Австралия
+Antarkt|антаркт|s|Антарктида
+Norge|норгэ|s|Норвегия
+Sverige|свэригэ|s|Швеция
+Danmark|данмарк|s|Дания
+Finland|финланд|s|Финляндия
+Island|исланд|s|Исландия
+Tyskli|тыскли|s|Германия
+Frankri|франкри|s|Франция
+Spania|спаниа|s|Испания
+Italia|италиа|s|Италия
+Russia|руссиа|s|Россия
+Polen|полэн|s|Польша
+Hellas|хэллас|s|Греция
+Tyrkia|тыркиа|s|Турция
+Egypt|эгыпт|s|Египет
+Kina|кина|s|Китай
+Japan|япан|s|Япония
+India|индиа|s|Индия
+Brasil|брасил|s|Бразилия
+Mexico|мэксико|s|Мексика
+Canada|канада|s|Канада
+USA|уса|s|США
+skola|скола|s|школа
+klass|класс|s|класс
+leks|лэкс|s|урок, домашнее задание
+fag|фаг|s|предмет
+penna|пэнна|s|ручка
+papir|папир|s|бумага
+tavle|тавлэ|s|доска
+kritt|критт|s|мел
+stol|стол|s|стул
+pult|пулт|s|парта
+prøve|прёвэ|s|экзамен
+karakt|каракт|s|оценка
+diplom|диплом|s|диплом
+grad|град|s|степень
+univers|унивэрс|s|университет
+høgsk|хёгск|s|институт
+forsk|форск|s|исследование
+vitsk|витск|s|наука
+mate|матэ|s|математика
+fysik|фысик|s|физика
+kjemi|кьэми|s|химия
+biol|биол|s|биология
+geogr|гэогр|s|география
+hist|хист|s|история
+språk|спрок|s|язык (речь)
+litt|литт|s|литература
+kunst|кунст|s|искусство
+data|дата|s|компьютер
+mobil|мобил|s|мобильный
+telef|тэлэф|s|телефон
+skjerm|шьэрм|s|экран
+tast|таст|s|клавиша
+mus|мус|s|мышь (комп.)
+nett|нэтт|s|сеть
+intern|интэрн|s|интернет
+epost|эпост|s|электронная почта
+sms|смс|s|смс
+kode|кодэ|s|код
+passord|пассорд|s|пароль
+bruker|брукэр|s|пользователь
+mappe|маппэ|s|папка
+lagre|лагрэ|v|сохранять
+slett|слэтт|v|удалять
+kopi|копи|s|копия
+lese|лэсэ|v|читать
+klikk|кликк|v|кликать
+rull|рулл|v|прокручивать
+last|ласт|v|загружать
+nedlast|нэдласт|v|скачивать
+opplast|оппласт|v|загружать
+søk|сёк|v|искать
+sport|спорт|s|спорт
+fotb|фотб|s|футбол
+håndb|хондб|s|гандбол
+basket|баскэт|s|баскетбол
+volley|воллэй|s|волейбол
+tennis|тэннис|s|теннис
+svøm|свём|s|плавание
+løp|лёп|s|бег
+ski|ски|s|лыжи
+skøy|скёй|s|коньки
+sykk|сыкк|s|велосипед
+kamp|камп|s|матч
+lag|лаг|s|команда
+spiller|спиллэр|s|игрок
+trener|трэнэр|s|тренер
+tren|трэн|v|тренировать
+vinne|виннэ|v|побеждать
+tapt|тапт|v|проигрывать
+spil|спил|v|играть
+musikk|мусикк|s|музыка
+sanger|сангэр|s|певец
+kor|кор|s|хор
+orkest|оркэст|s|оркестр
+gitar|гитар|s|гитара
+piano|пиано|s|пианино
+tromm|тромм|s|барабан
+fløyte|флёйтэ|s|флейта
+fiol|фиол|s|скрипка
+nota|нота|s|нота
+melodi|мэлоди|s|мелодия
+rytme|рытмэ|s|ритм
+dans|данс|s|танец
+teater|тэатэр|s|театр
+film|филм|s|фильм
+kino|кино|s|кинотеатр
+scene|сцэнэ|s|сцена
+rolle|роллэ|s|роль
+skuesp|скуэсп|s|актёр
+maleri|малэри|s|картина
+farge|фаргэ|s|краска
+pensel|пэнсэл|s|кисть
+lerret|лэррэт|s|холст
+museum|мусэум|s|музей
+galler|галлэр|s|галерея
+vann|ванн|s|вода
+hus|хус|s|дом
+spis|спис|v|есть, кушать
+hund|хунд|s|собака
+katt|кат|s|кошка
+te|тэ|s|чай
+kaffe|каффэ|s|кофе
+hungr|хунгр|s|голод
+tørst|тёрст|s|жажда
+trøtt|трётт|a|усталый
+vont|вонт|n|больно
+kjed|кьед|s|скука
+moro|моро|s|веселье
+feber|фэбэр|s|жар, лихорадка
+hoste|хостэ|v|кашлять
+nys|ныс|v|чихать
+spørs|спёрс|s|вопрос
+forslag|форслаг|s|предложение
+forklar|форклар|v|объяснять
+overset|овэрсэт|v|переводить
+løfte|лёфтэ|v|обещать
+tilgiv|тилгив|v|прощать
+høyt|хёйт|n|громко
+lesop|лэсоп|n|вслух
+visk|виск|n|шёпотом`;
+const POS = {m:'мест.',s:'сущ.',a:'прил.',v:'глаг.',n:'нар.',c:'числ.',p:'предл.',k:'союз',h:'част.'};
+const ORDER = "aäæbcčdðeǝfghijklmnŋoöøpqrsštþuüvwxyzžʒʎ";
+function rank(ch){const i=ORDER.indexOf(ch.toLowerCase());return i<0?999:i;}
+function cmp(a,b){a=a.toLowerCase();b=b.toLowerCase();
+  for(let i=0;i<Math.min(a.length,b.length);i++){const d=rank(a[i])-rank(b[i]);if(d)return d;}
+  return a.length-b.length;}
+
+const NEWSET = new Set(['vann','hus','sov','spis','hund','katt','te','kaffe','hungr','tørst','trøtt','vont','kjed','moro','feber','hoste','nys','spørs','forslag','forklar','overset','løfte','tilgiv','høyt','lesop','visk']);
+
+const BASE = RAW.trim().split('\n').map(l=>{const [w,t,p,m]=l.split('|');return {w,t,p,m,new:NEWSET.has(w)};});
+const DERIVED = [["hordin", "хёрдин", "hørs", "жеребёнок"], ["hundin", "хундин", "hund", "щенок"], ["kattin", "каттин", "katt", "котёнок"], ["fiskin", "фискин", "fisk", "рыбка"], ["gatin", "гатин", "gat", "переулок"], ["husin", "хусин", "hus", "домик"], ["dagin", "дагин", "dag", "денёк"], ["vandin", "ваннин", "vann", "ручеёк"], ["gatun", "гатун", "gat", "проспект"], ["vannun", "ваннун", "vann", "океан"], ["husun", "хусун", "hus", "дворец"], ["matun", "матун", "mat", "пир"], ["dansor", "дансор", "dans", "танцор"], ["byggor", "быггор", "bygg", "строитель"], ["svømor", "свёмор", "svøm", "пловец"], ["lesor", "лэсор", "læs", "читатель"], ["talor", "талор", "tal", "рассказчик"], ["klokia", "клокиа", "klok", "ум"], ["gladia", "гладиа", "glad", "радость"], ["fria", "фрия", "fri", "свобода"], ["gladem", "гладэм", "glad", "радостно"], ["stillem", "стиллэм", "stille", "тихо"], ["varmem", "вармэм", "varm", "тепло"], ["klokem", "клокэм", "klok", "умело"], ["bokla", "бокла", "bok", "библиотека"], ["kaffela", "каффэла", "kaffe", "кафе"], ["billa", "билла", "bil", "гараж"], ["medla", "мэдла", "med", "поликлиника"]];
+const EX = {"ja": ["Ja ve sjuk igør.", "Я болел вчера."], "þu": ["Kvan fa þu kom?", "Когда ты придёшь?"], "ǝm": ["ǝm kuna ga til skola.", "Мы идём в школу вместе."], "šu": ["Kve ve šu?", "Где вы были?"], "qel": ["Qel ve her igør.", "Он был здесь вчера."], "vön": ["Vön hav ǝn bok.", "У неё есть книга."], "ku": ["Ku ve her?", "Кто здесь?"], "ko": ["Ko ve ðet?", "Что это было?"], "kve": ["Kve ve þu?", "Где ты был?"], "kvan": ["Kvan ga ǝm?", "Когда мы идём?"], "kvis": ["Kvis sig ðet?", "Как это сказать?"], "kvor": ["Kvor ve þu trøtt?", "Почему ты устал?"], "kvol": ["Kvol koste ðet?", "Сколько это стоило?"], "ǝn": ["ǝn, ja ve her.", "Да, я был здесь."], "nø": ["Nø, ðet ve nø rett.", "Нет, это неправильно."], "ve": ["Ja ve læs ǝn bok.", "Я читал книгу."], "fa": ["Fa þu drik vann?", "Будешь пить воду?"], "lu": ["Fisk lu ve dar.", "Рыбы были там."], "a": ["A þu ve sjuk?", "Ты болел?"], "u": ["Bok u penn ve på bord.", "Книга и ручка на столе."], "o": ["Te o kaffe?", "Чай или кофе?"], "ba": ["Ja vil, ba ðet ve sen.", "Я хочу, но уже поздно."], "si": ["Si þu vil, ǝm kuna ga.", "Если хочешь, мы пойдём."], "vai": ["Vai regn, ǝm ve hjemme.", "Из-за дождя мы дома."], "tre": ["ðet ve tre god.", "Это было очень хорошо."], "tro": ["ðet ve tro sen.", "Это слишком поздно."], "hir": ["Kom hit, bok ve hir.", "Приходи сюда, книга здесь."], "dar": ["Katt ve dar.", "Кошка была там."], "nun": ["Nun ja spis mat.", "Сейчас я ем."], "tam": ["Tam ve moro.", "Тогда было весело."], "sempre": ["Ja sempre husk ðet.", "Я всегда это помню."], "ofte": ["ǝm ofte ga til gat.", "Мы часто ходим на улицу."], "snart": ["Snart fa ǝm ga.", "Скоро мы пойдём."], "dag": ["Godd dag!", "Добрый день!"], "næt": ["Godnæt!", "Спокойной ночи!"], "tid": ["Nø tid!", "Нет времени!"], "mat": ["Spis mat o drik vann.", "Ешь еду и пей воду."], "vann": ["Ja vil drik vann.", "Я хочу пить воду."], "hus": ["Hus ve stor.", "Дом был большой."], "hav": ["Ja hav ǝn bok.", "У меня есть книга."], "ga": ["Ga til skola!", "Иди в школу!"], "sig": ["Sig ðet høyt.", "Скажи это громко."], "hørs": ["Hørs lu ve dar.", "Лошади были там."], "sjuk": ["Ja ve sjuk ǝn vik.", "Я болел неделю."], "trøtt": ["Þu ve tre trøtt.", "Ты очень устал."], "hungr": ["Ja hav hungr.", "Я голоден."], "tørst": ["Ja hav tørst.", "Мне хочется пить."], "vont": ["Vont tre!", "Очень больно!"], "sov": ["Sov god!", "Спи хорошо!"], "spis": ["Spis mat!", "Ешь еду!"], "skola": ["Barn ga til skola.", "Дети идут в школу."], "bok": ["Ja læs ǝn bok.", "Я читаю книгу."], "elsk": ["Ja elsk þu.", "Я люблю тебя."], "svøm": ["Fisk svøm i vann.", "Рыба плавает в воде."], "moro": ["ðet ve moro!", "Это весело!"], "spørs": ["Ja hav ǝn spørs.", "У меня есть вопрос."], "forslag": ["Ja hav ǝn forslag.", "У меня есть предложение."], "hund": ["Hundin ve søt.", "Щенок милый."], "katt": ["Katt ve på bord.", "Кошка на столе."], "te": ["Te o kaffe?", "Чай или кофе?"], "kaffe": ["Ja vil ǝn kaffe.", "Я хочу кофе."], "drik": ["Drik vann.", "Пей воду."], "hjem": ["ǝm fa ga hjem imorn.", "Завтра мы пойдём домой."]};
+
+const ALL = BASE.concat(DERIVED.map(d=>({w:d[0],t:d[1],p:BASE.find(b=>b.w===d[2]).p,m:d[3]+' ◂ от «'+d[2]+'»',derived:true})));
+ALL.sort((a,b)=>cmp(a.w,b.w));
+
+const tbody=document.getElementById('tbody');
+const emptyBox=document.getElementById('empty');
+const q=document.getElementById('q');
+const filtersBox=document.getElementById('filters');
+let activeLetter=null, activePos=null, showDerived=true;
+
+const letters=[...new Set(BASE.map(d=>d.w[0]))].sort((a,b)=>cmp(a,b));
+function renderFilters(){
+  let html='<button data-t="letter" data-v="*">Все</button>';
+  letters.forEach(L=>html+=`<button data-t="letter" data-v="${L}">${L.toUpperCase()}</button>`);
+  html+='<span class="sep"></span><button data-t="pos" data-v="*">Все ЧР</button>';
+  Object.entries(POS).forEach(([k,v])=>{html+=`<button data-t="pos" data-v="${k}">${v}</button>`;});
+  html+=`<button class="toggle ${showDerived?'on':''}" id="toggleDer">Производные</button>`;
+  filtersBox.innerHTML=html;
+  filtersBox.querySelectorAll('button[data-t]').forEach(b=>b.addEventListener('click',()=>{
+    if(b.dataset.t==='letter'){activeLetter=b.dataset.v==='*'?null:b.dataset.v;}
+    if(b.dataset.t==='pos'){activePos=b.dataset.v==='*'?null:b.dataset.v;}
+    filtersBox.querySelectorAll('button[data-t]').forEach(x=>{
+      const cur=(x.dataset.t==='letter'?activeLetter:activePos);
+      x.classList.toggle('on', x.dataset.v==='*' ? cur===null : cur===x.dataset.v);
+    });
+    render();
+  }));
+  const tg=document.getElementById('toggleDer');
+  tg.addEventListener('click',()=>{showDerived=!showDerived;tg.classList.toggle('on',showDerived);render();});
+}
+
+function speak(txt){
+  try{ const u=new SpeechSynthesisUtterance(txt); u.lang='ru-RU'; u.rate=0.85; u.pitch=1;
+    speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+}
+
+function render(){
+  const s=q.value.trim().toLowerCase();
+  let rows=ALL.filter(d=>{
+    if(!showDerived&&d.derived) return false;
+    if(activeLetter&&d.w[0].toLowerCase()!==activeLetter.toLowerCase()) return false;
+    if(activePos&&d.p!==activePos) return false;
+    if(s&&!(d.w.toLowerCase().includes(s)||d.t.toLowerCase().includes(s)||d.m.toLowerCase().includes(s))) return false;
+    return true;
+  });
+  document.getElementById('stShow').textContent=rows.length;
+  emptyBox.style.display=rows.length?'none':'block';
+  tbody.innerHTML=rows.map(d=>{
+    const ex=EX[d.w]?`<div class="ex"><b>Ex:</b> ${EX[d.w][0]} — ${EX[d.w][1]}</div>`:'';
+    const tag=d.new?'<span class="newtag">NEW</span>':'';
+    return `<tr class="${d.derived?'derived':''}"><td class="w">${d.w}${tag}<button class="audiobtn" onclick="speak('${d.t.replace(/'/g,"\\'")}')" title="Озвучить">🔊</button></td><td class="t">${d.t}</td><td class="p">${POS[d.p]||d.p}</td><td class="m">${d.m}${ex}</td></tr>`;
+  }).join('');
+}
+q.addEventListener('input',render);
+renderFilters();render();
+document.getElementById('stBase').textContent=BASE.length;
+document.getElementById('stDer').textContent=DERIVED.length;
+
+function showTab(t){
+  document.getElementById('viewDict').style.display=t==='dict'?'block':'none';
+  document.getElementById('viewTrain').style.display=t==='train'?'block':'none';
+  document.getElementById('tabDict').classList.toggle('on',t==='dict');
+  document.getElementById('tabTrain').classList.toggle('on',t==='train');
+  document.getElementById('dictControls').style.display=t==='dict'?'block':'none';
+}
+
+/* ================= ТРЕНАЖЁР ================= */
+let session=null, direction='ru', mode='rand';
+const KM='tharun_known_v2';
+function getKnown(){try{return new Set(JSON.parse(localStorage.getItem(KM)||'[]'));}catch(e){return new Set();}}
+function saveKnown(s){try{localStorage.setItem(KM,JSON.stringify([...s]));}catch(e){}}
+
+function seededRandom(seed){let x=0;for(const c of seed)x=(x*31+c.charCodeAt(0))>>>0;
+  return ()=>{x=(x*1103515245+12345)>>>0;return x/4294967296;};}
+
+function startSession(){
+  let pool=BASE.filter(w=>!w.derived);
+  let items;
+  if(mode==='today'){const d=new Date();const seed='tharun-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+    const rnd=seededRandom(seed);items=[...pool].sort(()=>rnd()-0.5).slice(0,10);}
+  else{items=[...pool].sort(()=>Math.random()-0.5).slice(0,10);}
+  session={items,i:0,known:0,answers:[],cards:items};
+  document.getElementById('tstat').textContent='';
+  nextCard();
+}
+function nextCard(){
+  const area=document.getElementById('trainArea');
+  if(session.i>=session.cards.length){endSession();return;}
+  document.getElementById('progFill').style.width=(session.i/session.cards.length*100)+'%';
+  const w=session.cards[session.i];
+  const isRu=direction==='ru';
+  const front=isRu?w.m:(w.w+' <span style="color:var(--accent);font-style:italic;font-size:18px">['+w.t+']</span>');
+  const back=isRu?(w.w+' <div class="tr">'+w.t+'</div>'):(w.m);
+  const pos=POS[w.p]||w.p;
+  area.innerHTML=`<div class="card">
+    <div class="front">${front}<small>${pos} · карточка ${session.i+1} из ${session.cards.length}</small></div>
+    <div class="back" id="backArea" style="display:none">${back}</div>
+    <div class="meow" id="meow">Подумай и открой ответ</div>
+  </div>
+  <div class="tbtns">
+    <button class="bshow" id="bShow" onclick="reveal()">Показать ответ</button>
+    <button class="bknow" id="bKnow" style="display:none" onclick="answer(true)">Знаю ✔</button>
+    <button class="brepeat" id="bRepeat" style="display:none" onclick="answer(false)">Повторить ↻</button>
+  </div>`;
+  if(!isRu) speak(w.t);
+}
+function reveal(){
+  document.getElementById('backArea').style.display='block';
+  document.getElementById('bShow').style.display='none';
+  document.getElementById('bKnow').style.display='inline-block';
+  document.getElementById('bRepeat').style.display='inline-block';
+  document.getElementById('meow').textContent='Угадал?';
+  const w=session.cards[session.i];
+  if(direction==='ru') speak(w.t);
+}
+function answer(ok){
+  session.answers.push(ok);
+  if(ok)session.known++;
+  const w=session.cards[session.i];
+  if(ok){const k=getKnown();k.add(w.w+'|'+w.p);saveKnown(k);updateStat();}
+  session.i++;nextCard();
+}
+function endSession(){
+  document.getElementById('progFill').style.width='100%';
+  const pct=Math.round(session.known/session.cards.length*100);
+  document.getElementById('trainArea').innerHTML=`<div class="result">Результат: <span>${session.known} из ${session.cards.length}</span> (${pct}%)</div>
+    <div class="done-list">${session.answers.map((a,i)=>'<span style="border-color:'+(a?'var(--green)':'var(--red)')+';color:'+(a?'var(--green)':'var(--red)')+'">'+session.cards[i].w+'</span>').join('')}</div>`;
+}
+function updateStat(){
+  const known=getKnown();
+  document.getElementById('tstat').textContent='Выучено за всё время: '+known.size+' из '+BASE.length+' базовых слов';
+}
+document.getElementById('mRand').onclick=()=>{mode='rand';document.getElementById('mRand').classList.add('on');document.getElementById('mToday').classList.remove('on');};
+document.getElementById('mToday').onclick=()=>{mode='today';document.getElementById('mToday').classList.add('on');document.getElementById('mRand').classList.remove('on');};
+document.getElementById('dRu').onclick=()=>{direction='ru';document.getElementById('dRu').classList.add('on');document.getElementById('dTh').classList.remove('on');};
+document.getElementById('dTh').onclick=()=>{direction='th';document.getElementById('dTh').classList.add('on');document.getElementById('dRu').classList.remove('on');};
+updateStat();
+</script>
+</body>
+</html>
